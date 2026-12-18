@@ -1,0 +1,8 @@
+cache/
+out/
+out_universe/
+.Renviron
+.Rhistory
+.RData
+.DS_Store
+*.zip
