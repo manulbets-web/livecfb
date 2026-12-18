@@ -1,0 +1,4 @@
+- Minute to minute: the spread's move tracks the moneyline's move from 1-5 minutes earlier (summed correlation 0.09); the reverse is 0.03. Most of the co-movement is inside the same minute (correlation 0.80), which minute data can't split.
+- When the moneyline moved 3c+ on its own (2228 times), the spread had made 9% of that move 5 minutes later and the moneyline kept 100% of it. When the spread moved 3c+ on its own (2012 times), the moneyline followed by -12% and the spread kept 77%.
+- Around 1335 scores: in the minute of the score the moneyline had done 68% of its repricing, the spread 64%; a minute later 82% vs 79%.
+- Game by game (486 games): the moneyline's past moves predict the spread's next move in 28% of games; the spread's predict the moneyline's in 18% (roughly 5-10% expected by chance).

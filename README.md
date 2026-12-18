@@ -250,18 +250,22 @@ Rscript tests/test_leadership.R
 
 Simulated games confirm each test names the leader both ways round, and names nobody when neither market lags, including when the spread is just noisier.
 
-**Result on the 6 Nov 2026 data** (776 games with in-game data; files in `results/2026-11-06/`)
+**Result on the 18 Dec 2026 data** (1,263 games in the efficiency tests, 1,159 with in-game data for the timing tests; files in `results/2026-12-18/`, chart in `leadership_small.png`)
 
 | Test | Moneyline first | Spread first |
 |---|---|---|
-| Lagged correlation, 1 min | 0.082 ± 0.011 | 0.039 ± 0.008 |
-| Lagged correlation, summed 1–5 min | 0.121 | 0.036 |
-| Share of a score's repricing done in the score minute (595 scores) | 69% | 64% (gap 5–8 points, ± 1.6) |
-| Games where its past moves predict the other's (220 games) | 29% | 14% |
-| Solo 3¢+ moves: share the mover keeps after 5 min | 95% | 78% |
-| Solo 3¢+ moves: share the other market makes within 5 min | 7% ± 6% | −6% ± 6% |
+| Lagged correlation, 1 min | 0.071 ± 0.007 | 0.039 ± 0.006 |
+| Lagged correlation, summed 1–5 min | 0.095 | 0.033 |
+| Share of a score's repricing done in the score minute (1,335 scores) | 68% | 64% (same-score gap 6 points ± 1.3) |
+| Games where its past moves predict the other's (486 games) | 28% | 18% |
+| Solo 3¢+ moves: share the mover keeps after 5 min | 100% | 77% |
+| Solo 3¢+ moves: share the other market makes within 5 min | 9% ± 4% | −12% ± 5% |
 
-Every test leans to the moneyline and none to the spread, but the lead is small. Most co-movement is inside the same minute (correlation 0.77), which minute candles can't split. Before kickoff neither leads.
+Every test leans to the moneyline and none to the spread, but the lead is small. Most co-movement is inside the same minute (correlation 0.80), which minute candles can't split. Before kickoff neither leads. The moneyline is also slightly more accurate in-game (log loss lower by 0.005 ± 0.002, z = −2.8).
+
+The lead disappears in two places: the fourth quarter (0.03 against −0.01), and the third of games where the ladder trades closest to the winner market's volume (the spread follows in 48% of those games).
+
+The 6 Nov 2026 run (776 games with in-game data) gave the same picture: 0.082 against 0.039, 69% against 64%, 29% against 14%. Its files are in `results/2026-11-06/`.
 
 **Limits**
 - Kalshi only. This says nothing about sportsbook spreads (CRIS, Pinnacle) against Kalshi's moneyline.

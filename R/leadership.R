@@ -232,6 +232,36 @@ plot_leadership <- function(L, file) {
   } else plot.new()
 }
 
+#' Small three-panel bar chart for sharing: moneyline first vs spread first.
+#' Reads the leadership_*_local.csv files in `dir`.
+plot_leadership_small <- function(dir, file = file.path(dir, "leadership_small.png")) {
+  cl <- read_csv(file.path(dir, "leadership_cross_lag_local.csv"), show_col_types = FALSE)
+  sc <- read_csv(file.path(dir, "leadership_score_reaction_local.csv"), show_col_types = FALSE) |> filter(minute == 0)
+  gr <- read_csv(file.path(dir, "leadership_granger_local.csv"), show_col_types = FALSE)
+  blue <- "#1f4e9c"; red <- "#c0392b"
+  png(file, width = 1500, height = 640, res = 170); on.exit(dev.off())
+  par(mfrow = c(1, 3), mar = c(3, 4.2, 4.2, 0.8), oma = c(2.2, 0, 2.6, 0), cex.main = 0.95, font.main = 1, mgp = c(2.6, 0.7, 0))
+  bars <- function(v, se, main, ylab, fmt, ymax) {
+    bp <- barplot(v, col = c(blue, red), border = NA, ylim = c(0, ymax), names.arg = c("moneyline\nfirst", "spread\nfirst"),
+                  main = main, ylab = ylab, las = 1, cex.names = 0.95)
+    if (!is.null(se)) arrows(bp, v - 2 * se, bp, v + 2 * se, angle = 90, code = 3, length = 0.04, col = "grey25")
+    text(bp, v + if (is.null(se)) 0 else 2 * se, sprintf(fmt, v), pos = 3, cex = 1.05, xpd = NA)
+  }
+  a <- cl[cl$lag_min == 1, ]; b <- cl[cl$lag_min == -1, ]
+  bars(c(a$corr, b$corr), c(a$se, b$se), "Its move predicts the other's\nmove a minute later", "correlation", "%.3f",
+       1.35 * max(a$corr + 2 * a$se, b$corr + 2 * b$se))
+  bars(100 * c(sc$moneyline_done, sc$spread_done), 100 * c(sc$ml_se, sc$sp_se),
+       sprintf("Repricing done in the minute\nof a score (%s scores)", format(sc$scores, big.mark = ",")), "% of its repricing", "%.0f%%", 100)
+  bars(100 * c(gr$moneyline_predicts_spread, gr$spread_predicts_moneyline), NULL,
+       sprintf("Games where its past moves\npredict the other's (%d games)", gr$games), "% of games", "%.0f%%",
+       135 * max(gr$moneyline_predicts_spread, gr$spread_predicts_moneyline))
+  mtext(sprintf("Kalshi live college football: the moneyline leads the spread ladder (%s games)",
+                format(max(cl$games), big.mark = ",")), outer = TRUE, font = 2, cex = 0.95, line = 0.8)
+  mtext("In-game 1-minute prices, 2025-26 seasons. Bars: 95% intervals. Lead is small: same-minute correlation is far larger.",
+        outer = TRUE, side = 1, cex = 0.62, col = "grey30", line = 0.8)
+  invisible(file)
+}
+
 leadership_print <- function(L, label) {
   ow <- options(width = max(getOption("width"), 150)); on.exit(options(ow), add = TRUE)
   r3 <- function(x) mutate(x, across(where(is.double), ~ signif(.x, 3)))
@@ -293,6 +323,7 @@ run_leadership <- function(out_dir = "out_universe", max_wba = 0.04) {
     wr(L$by_sample, "by_sample", nm)
   }
   .safe("figure", plot_leadership(res$local, file.path(out_dir, "leadership_summary.png")))
+  .safe("small figure", plot_leadership_small(out_dir))
   leadership_print(res$local, "spread = strikes either side of zero")
   leadership_print(res$fit, "spread = full-ladder fit (robustness)")
   msg <- leadership_message(res$local)
